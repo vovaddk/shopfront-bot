@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<circle cx="200" cy="92" r="46" fill="#fffaf0"/><path d="M170 70l12 14M200 56v18M232 72l-14 14M176 116l12-10M224 116l-12-12" stroke="#d6cab3" stroke-width="6"/>
+<path d="M78 316q0-196 122-196t122 196z" fill="#7c8790"/>
+<path d="M96 262l26-26 26 26 26-26 26 26 26-26 26 26 26-26 24 24" fill="none" stroke="#fffaf0" stroke-width="12"/>
+<path d="M262 142q60 42 60 174h-60q14-90 0-174z" fill="#000" opacity=".12"/>
+<rect x="66" y="300" width="268" height="100" rx="20" fill="#fffaf0"/><rect x="66" y="300" width="268" height="100" rx="20" fill="#7c8790" opacity=".55"/><path d="M90 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M112 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M134 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M156 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M178 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M200 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M222 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M244 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M266 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M288 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/><path d="M310 306v88" stroke="#000" stroke-opacity=".18" stroke-width="7"/>
+</svg>

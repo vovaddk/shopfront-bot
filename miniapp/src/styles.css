@@ -1,0 +1,1088 @@
+/*
+ * The look of a corner shop: goods stand on shelves, prices hang below them on paper labels,
+ * the cart is a receipt and the state of an order is a rubber stamp.
+ *
+ * Paper and ink are ours. Only the page behind them follows Telegram's theme, so the app belongs
+ * to the chat it was opened from and the text keeps its contrast in any theme.
+ */
+:root {
+  --shelf: #ece6d9;
+  --paper: #fffdf6;
+  --edge: #d9cfba;
+  --ink: #1d1a14;
+  --faded: #635b4b;
+  --label: #ffd83d;
+  --label-ink: #1d1a14;
+  --sale: #c8281e;
+  --sale-ink: #ffffff;
+  --go: #14532d;
+  --go-ink: #ffffff;
+  --good: #14653a;
+  --bad: #b3231a;
+  --wait: #8a4b00;
+  --board: #b58a55;
+  --board-side: #8d6638;
+  --shadow: rgb(60 40 10 / 18%);
+
+  --body: 'Sofia Sans Variable', system-ui, sans-serif;
+  --sign: 'Sofia Sans Extra Condensed Variable', 'Sofia Sans Variable', system-ui, sans-serif;
+  --top: calc(
+    var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) +
+      var(--tg-content-safe-area-inset-top, 0px)
+  );
+  --bottom: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --tabs: 60px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --shelf: #17140f;
+  --paper: #26211a;
+  --edge: #453c2e;
+  --ink: #f6efe0;
+  --faded: #b9ad97;
+  --label: #ffd83d;
+  --sale: #e5483d;
+  --sale-ink: #1d0b09;
+  --go: #ffd83d;
+  --go-ink: #1d1a14;
+  --good: #7fd6a0;
+  --bad: #ff9a8f;
+  --wait: #ffc169;
+  --board: #6d4f2c;
+  --board-side: #4a351d;
+  --shadow: rgb(0 0 0 / 45%);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--shelf);
+  color: var(--ink);
+  font: 400 1.0625rem/1.4 var(--body);
+  /* What gets the focus must not hide behind the bars. */
+  scroll-padding-block: calc(var(--top) + 12px) calc(var(--bottom) + var(--tabs) + 80px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+[role='list'] {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1:focus,
+h1:focus-visible {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skip {
+  position: absolute;
+  z-index: 10;
+  left: 16px;
+  top: -100px;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.skip:focus {
+  top: calc(var(--top) + 8px);
+}
+
+main {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: calc(var(--top) + 12px) 16px calc(var(--bottom) + var(--tabs) + 96px);
+}
+
+h1 {
+  font: 800 2.25rem/1 var(--sign);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+h2,
+legend {
+  padding: 0;
+  font: 800 1.5rem/1.1 var(--sign);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -4px 0 4px -8px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+/* The shop sign */
+
+.sign {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sign h1 {
+  font-size: clamp(2.75rem, 15vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.sign__settings {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.search {
+  position: relative;
+  margin-top: 14px;
+}
+
+.search .icon {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  color: var(--faded);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px 0 46px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  appearance: none;
+}
+
+::placeholder {
+  color: var(--faded);
+  opacity: 1;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Shelves with goods */
+
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr));
+  row-gap: 28px;
+  margin: 8px -16px 0;
+}
+
+.good {
+  display: flex;
+  animation: arrive 0.45s calc(var(--i, 0) * 35ms) both cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.good a {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-decoration: none;
+}
+
+.good__place {
+  display: block;
+  padding: 8px 14px 0;
+  border-bottom: 10px solid var(--board);
+  box-shadow:
+    0 4px 0 var(--board-side),
+    0 12px 14px var(--shadow);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.photo--none {
+  background: repeating-linear-gradient(45deg, var(--edge) 0 2px, transparent 2px 10px);
+}
+
+.label {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: -4px 8px 0;
+  padding: 10px 10px 8px;
+  background: var(--paper);
+  box-shadow: 0 2px 5px var(--shadow);
+  transition: rotate 0.2s;
+  transform-origin: top;
+}
+
+.good a:active .label {
+  rotate: -1.5deg;
+}
+
+.label__name {
+  flex: 1;
+  margin-bottom: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.good--waiting {
+  min-height: 280px;
+  margin: 0 8px;
+  background: linear-gradient(var(--edge), var(--edge)) 0 60% / 100% 10px no-repeat;
+  animation: breathe 1.4s infinite alternate;
+}
+
+.price {
+  display: inline-flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.price__figure {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 5px 8px 3px;
+  background: var(--label);
+  color: var(--label-ink);
+  font-family: var(--sign);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.price--sale .price__figure {
+  background: var(--sale);
+  color: var(--sale-ink);
+}
+
+.price__figure small {
+  align-self: flex-end;
+  padding-bottom: 3px;
+  font: 600 0.875rem/1 var(--body);
+}
+
+.price__whole {
+  font-size: 2.125rem;
+  line-height: 0.95;
+}
+
+.price__side {
+  display: flex;
+  flex-direction: column;
+  font-size: 1rem;
+}
+
+.price__cents {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.price__was {
+  color: var(--faded);
+  font-size: 0.9375rem;
+}
+
+.left {
+  margin-top: 6px;
+  color: var(--wait);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.left--none {
+  color: var(--bad);
+}
+
+/* One product */
+
+.gallery {
+  display: flex;
+  margin: 0 -16px;
+  overflow-x: auto;
+  border-bottom: 14px solid var(--board);
+  box-shadow: 0 5px 0 var(--board-side);
+  scroll-snap-type: x mandatory;
+}
+
+.gallery .photo {
+  flex: 0 0 100%;
+  /* Low enough to leave the choice of a size or a colour in sight. */
+  max-height: 38vh;
+  padding: 0 24px;
+  scroll-snap-align: center;
+}
+
+.paper {
+  margin-top: 20px;
+  padding: 18px 16px;
+  background: var(--paper);
+  box-shadow: 0 2px 6px var(--shadow);
+}
+
+.product .paper {
+  position: relative;
+  margin-top: 0;
+}
+
+.product__summary {
+  margin-top: 8px;
+}
+
+.product__price {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 14px;
+}
+
+.product__price .left {
+  margin: 0;
+}
+
+.product__price .price__whole {
+  font-size: 3.5rem;
+}
+
+.product__price .price__side {
+  font-size: 1.5rem;
+}
+
+.product__text {
+  margin-top: 18px;
+  max-width: 60ch;
+  white-space: pre-line;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.options legend {
+  margin-bottom: 8px;
+  font: 600 1.0625rem/1.2 var(--body);
+}
+
+.options div {
+  position: relative;
+}
+
+.options input,
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.options label {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.options label:has(.visually-hidden) {
+  color: var(--faded);
+  text-decoration: line-through;
+}
+
+.options input:checked + label {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.options input:focus-visible + label,
+.choices input:focus-visible + label {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 20px;
+  border: 2px solid var(--go);
+  border-radius: 4px;
+  background: var(--go);
+  color: var(--go-ink);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:active {
+  translate: 0 1px;
+}
+
+.button--quiet {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.button--careful {
+  border-color: var(--bad);
+  background: var(--paper);
+  color: var(--bad);
+}
+
+.button[aria-disabled='true'] {
+  border-color: var(--edge);
+  background: var(--edge);
+  color: var(--ink);
+  cursor: default;
+}
+
+.more {
+  display: flex;
+  margin: 32px auto 0;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Only here is it always at hand. Over a form or a receipt it would cover fields, buttons and the total. */
+.product > .action {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(var(--bottom) + var(--tabs) + 10px);
+}
+
+.action:empty {
+  display: none;
+}
+
+.action .button {
+  flex: 1;
+  box-shadow: 0 4px 14px var(--shadow);
+}
+
+/* The receipt */
+
+.receipt {
+  --tooth: 8px;
+  margin-top: 16px;
+  padding: 18px 16px calc(18px + var(--tooth));
+  /* The stamp lands from above, wider than the paper for a moment. */
+  overflow: clip;
+  background: var(--paper);
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
+      calc(2 * var(--tooth)) var(--tooth) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
+}
+
+.receipt__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+}
+
+.receipt__row dt {
+  overflow-wrap: anywhere;
+}
+
+.receipt__row small {
+  color: var(--faded);
+  font-size: 0.9375rem;
+}
+
+.receipt__row dd,
+.line__total,
+.receipt__row > span:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.receipt__row--total {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--edge);
+  font: 800 1.75rem/1 var(--sign);
+}
+
+.receipt__small {
+  color: var(--faded);
+  font-size: 0.9375rem;
+}
+
+.line {
+  display: grid;
+  grid-template: 'photo text total' auto 'photo stepper stepper' auto / 64px 1fr auto;
+  gap: 6px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.line:last-child {
+  border-bottom: 0;
+}
+
+.line:first-child {
+  padding-top: 0;
+}
+
+.line .photo {
+  grid-area: photo;
+}
+
+.line__text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+}
+
+.line__name {
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.line__unit {
+  color: var(--faded);
+  font-size: 0.9375rem;
+}
+
+.line__total {
+  grid-area: total;
+  font-weight: 700;
+}
+
+.line .left {
+  margin: 0;
+}
+
+.stepper {
+  grid-area: stepper;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.stepper button[aria-disabled='true'] {
+  color: var(--faded);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.stepper__value {
+  min-width: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* Checkout */
+
+.step {
+  color: var(--faded);
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 16px 12px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid var(--faded);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.field__hint {
+  color: var(--faded);
+  font-size: 0.9375rem;
+}
+
+.field__problem {
+  display: block;
+  color: var(--bad);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.problem {
+  margin-top: 12px;
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.changes {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--label);
+  color: var(--label-ink);
+}
+
+.changes ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.changes .button {
+  margin-top: 12px;
+}
+
+.choices legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.choices legend + * {
+  clear: both;
+}
+
+.choices div {
+  position: relative;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 0;
+}
+
+.choices label::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 2px solid var(--faded);
+  border-radius: 50%;
+}
+
+.choices input:checked + label::before {
+  border: 7px solid var(--ink);
+}
+
+.choices label span {
+  flex: 1;
+  line-height: 1.25;
+}
+
+.choices small {
+  display: block;
+  color: var(--faded);
+  font-size: 0.9375rem;
+}
+
+/* Orders */
+
+.slips {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.slip {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--paper);
+  box-shadow: 0 2px 5px var(--shadow);
+  text-decoration: none;
+}
+
+.slip__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.slip__what {
+  overflow: hidden;
+  color: var(--faded);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mark {
+  font-weight: 700;
+}
+
+.mark--good,
+.stamp--good {
+  color: var(--good);
+}
+
+.mark--bad,
+.stamp--bad {
+  color: var(--bad);
+}
+
+.mark--wait,
+.stamp--wait {
+  color: var(--wait);
+}
+
+.stamp-place {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-bottom: 14px;
+  margin-bottom: 8px;
+  border-bottom: 2px dashed var(--edge);
+}
+
+.stamp {
+  margin: 6px 0 8px 4px;
+  padding: 7px 14px 5px;
+  border: 4px double currentcolor;
+  border-radius: 6px;
+  font: 900 2rem/1 var(--sign);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  rotate: -4deg;
+  animation: stamp 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.aside {
+  margin-top: 14px;
+  color: var(--faded);
+}
+
+dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 20px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(20 14 4 / 60%);
+}
+
+.dialog__buttons {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Settings */
+
+.switch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.switch input {
+  width: 26px;
+  height: 26px;
+  margin: 9px 0;
+  accent-color: var(--go);
+}
+
+.switch label {
+  padding: 10px 0;
+  font-weight: 600;
+}
+
+.switch p {
+  grid-column: 1 / -1;
+  color: var(--faded);
+}
+
+.paper h2 + p {
+  margin-top: 8px;
+}
+
+/* Everything else */
+
+.empty {
+  padding: 56px 0 24px;
+  text-align: center;
+}
+
+.empty p {
+  max-width: 36ch;
+  margin: 10px auto 20px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 5;
+  inset: auto 16px calc(var(--bottom) + var(--tabs) + 76px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast span {
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  animation: arrive 0.25s both;
+}
+
+.tabs {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--bottom);
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+.tabs a {
+  display: grid;
+  flex: 0 1 200px;
+  justify-items: center;
+  align-content: center;
+  min-height: var(--tabs);
+  color: var(--faded);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a:focus-visible {
+  outline-offset: -4px;
+}
+
+.tabs [aria-current] {
+  color: var(--ink);
+  box-shadow: inset 0 4px 0 var(--ink);
+}
+
+.tabs__icon {
+  position: relative;
+  display: flex;
+}
+
+.tabs__count {
+  position: absolute;
+  left: 15px;
+  top: -5px;
+  min-width: 20px;
+  padding: 3px 5px 2px;
+  background: var(--label);
+  color: var(--label-ink);
+  font: 800 1rem/1 var(--sign);
+  text-align: center;
+  animation: stamp 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Windows high contrast keeps borders but drops backgrounds. */
+@media (forced-colors: active) {
+  .price__figure,
+  .label,
+  .receipt,
+  .paper {
+    border: 1px solid;
+  }
+
+  .options input:checked + label,
+  .chips button[aria-pressed='true'] {
+    outline: 3px solid Highlight;
+  }
+}

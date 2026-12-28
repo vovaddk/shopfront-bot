@@ -1,0 +1,29 @@
+{
+	"name": "vovaddk/shopfront-bridge",
+	"description": "WooCommerce plugin that lets shopfront-bot sell the products of the shop. This file only installs its linters.",
+	"type": "wordpress-plugin",
+	"license": "MIT",
+	"require": {
+		"php": ">=8.1"
+	},
+	"require-dev": {
+		"php-stubs/woocommerce-stubs": "^11.3",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/phpstan": "^2.4",
+		"szepeviktor/phpstan-wordpress": "^2.0",
+		"wp-coding-standards/wpcs": "^3.4"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "8.1.0"
+		},
+		"sort-packages": true
+	},
+	"scripts": {
+		"lint": "phpcs",
+		"analyse": "phpstan analyse --memory-limit=1G"
+	}
+}

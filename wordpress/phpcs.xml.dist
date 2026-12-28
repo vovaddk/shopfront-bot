@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<ruleset name="Shopfront bridge">
+	<description>WordPress coding standard and PHP 8.1 compatibility.</description>
+
+	<file>shopfront-bridge</file>
+	<file>../tests/wordpress</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value=".."/>
+	<arg value="ps"/>
+
+	<config name="minimum_wp_version" value="6.8"/>
+	<config name="testVersion" value="8.1-"/>
+
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress">
+		<!-- Classes are loaded by namespace, so files are named like the classes in them. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- The plugin keeps its own small table and reads the state of orders past every cache on purpose. -->
+		<exclude name="WordPress.DB.DirectDatabaseQuery"/>
+		<!-- PHPStan checks types, and this sniff knows neither closures nor shapes. -->
+		<exclude name="Squiz.Commenting.FunctionComment.IncorrectTypeHint"/>
+		<!-- It cannot count `throw` inside an expression. -->
+		<exclude name="Squiz.Commenting.FunctionCommentThrowTag"/>
+		<!-- Refusals are answers of a JSON API, and their codes are constants. -->
+		<exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="shopfront-bridge"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="shopfront"/>
+				<element value="ShopfrontBridge"/>
+			</property>
+		</properties>
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+
+	<!-- These run only on throw-away sites. -->
+	<rule ref="WordPress.Security">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.DB">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Arrays">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.CapitalPDangit">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.CodeAnalysis.ForLoopWithTestFunctionCall">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.CodeAnalysis.AssignmentInCondition">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.NoSilencedErrors">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>*/tests/*</exclude-pattern>
+	</rule>
+</ruleset>

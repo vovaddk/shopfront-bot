@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>shopfront-bot demo</title>
+    <style>
+      body { margin: 0; padding: 20px; background: #0e1621; color: #f5f5f5; font: 15px/1.4 system-ui, sans-serif }
+      main { display: grid; grid-template-columns: 390px repeat(2, minmax(260px, 420px)); gap: 20px; justify-content: center }
+      header { max-width: 1270px; margin: 0 auto 16px }
+      h1 { margin: 0; font-size: 20px } h2 { margin: 0 0 8px; font-size: 15px } p { margin: 4px 0 }
+      iframe { width: 390px; height: 780px; border: 0; border-radius: 16px; background: #fff }
+      .chat { display: flex; flex-direction: column; height: 740px; padding: 12px; overflow-y: auto; gap: 8px;
+        background: #17212b; border-radius: 16px }
+      .message { max-width: 92%; padding: 8px 12px; border-radius: 12px; background: #182533; border: 1px solid #2b3b4d;
+        white-space: pre-wrap; overflow-wrap: anywhere }
+      .mine { align-self: end; background: #2b5278 }
+      .message button { display: block; width: 100%; margin-top: 6px }
+      button { padding: 8px 12px; border: 0; border-radius: 8px; background: #2f6ea5; color: #fff; font: inherit; cursor: pointer }
+      form { display: flex; gap: 8px; margin-top: 8px } input { flex: 1; min-width: 0; padding: 8px 12px; border: 0;
+        border-radius: 8px; background: #17212b; color: inherit; font: inherit }
+      @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 420px) } iframe { width: 100% } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>shopfront-bot demo</h1>
+      <p>A stand-in Telegram and an invented shop. No real messages, goods or money.</p>
+    </header>
+    <main>
+      <section><h2>Buyer’s Mini App</h2><iframe title="Mini App" src="/demo/enter/1001"></iframe></section>
+      <section><h2>Buyer’s chat with the bot</h2><div class="chat" id="buyer" tabindex="0"></div>
+        <form data-who="buyer"><input aria-label="Message from the buyer" placeholder="/start" /><button>Send</button></form></section>
+      <section><h2>Managers’ group</h2><div class="chat" id="staff" tabindex="0"></div>
+        <form data-who="staff"><input aria-label="Message from the manager" placeholder="Click a message to reply" /><button>Send</button></form></section>
+    </main>
+    <script>
+      const frame = document.querySelector('iframe')
+      const replyTo = {}
+      const post = (path, body) =>
+        fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      const drawn = {}
+
+      // Telegram's HTML. Only bold text is used, everything else is shown as plain text.
+      const formatted = (html) =>
+        [...new DOMParser().parseFromString(html, 'text/html').body.childNodes].map((node) => {
+          const piece = document.createElement(node.nodeName === 'B' ? 'b' : 'span')
+          piece.textContent = node.textContent
+          return piece
+        })
+
+      function draw(who, messages) {
+        const text = JSON.stringify([messages, replyTo[who]])
+        if (drawn[who] === text) return
+        drawn[who] = text
+        const chat = document.getElementById(who)
+        chat.replaceChildren(
+          ...messages.map((message) => {
+            const bubble = document.createElement('div')
+            bubble.className = message.mine ? 'message mine' : 'message'
+            bubble.append(...(message.mine ? [message.text] : formatted(message.text)))
+            if (replyTo[who] === message.id) bubble.style.outline = '2px solid #64b5f6'
+            for (const button of message.buttons) {
+              const control = document.createElement('button')
+              control.textContent = button.text
+              control.onclick = (event) => {
+                event.stopPropagation()
+                if (button.web_app) frame.src = '/app/' + new URL(button.web_app.url).search
+                else if (button.callback_data) post('/demo/press', { who, id: message.id, data: button.callback_data })
+              }
+              bubble.append(control)
+            }
+            if (!message.mine) bubble.onclick = () => ((replyTo[who] = message.id), refresh())
+            return bubble
+          }),
+        )
+        chat.scrollTop = chat.scrollHeight
+      }
+
+      async function refresh() {
+        const chats = await (await fetch('/demo/chats')).json()
+        draw('buyer', chats.buyer)
+        draw('staff', chats.staff)
+      }
+      for (const form of document.forms)
+        form.onsubmit = async (event) => {
+          event.preventDefault()
+          const who = form.dataset.who
+          const input = form.querySelector('input')
+          if (input.value) await post('/demo/say', { who, text: input.value, reply_to: replyTo[who] ?? null })
+          input.value = ''
+          delete replyTo[who]
+        }
+      setInterval(refresh, 1000)
+      refresh()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 8
+	phpVersion:
+		min: 80100
+		max: 80500
+	paths:
+		- shopfront-bridge
+	scanFiles:
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
+	bootstrapFiles:
+		- phpstan-constants.php
+	dynamicConstantNames:
+		- WC_ABSPATH
+	treatPhpDocTypesAsCertain: false
+	ignoreErrors:
+		# WooCommerce documents this parameter as bool by mistake: it is a number, and is saved as one.
+		- message: '#set_failure_count\(\) expects bool, int given#'
+		  path: shopfront-bridge/src/Webhooks.php

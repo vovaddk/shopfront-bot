@@ -1,0 +1,78 @@
+[project]
+name = "shopfront"
+version = "0.1.0"
+description = "A Telegram bot and Mini App that sell the products of an existing WooCommerce shop"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+  "aiogram>=3.34,<4",
+  "aiohttp>=3.14",
+  "asyncpg>=0.32",
+  "fastapi>=0.169",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "uvicorn>=0.58",
+]
+
+[project.scripts]
+shopfront = "shopfront.cli:main"
+
+[dependency-groups]
+dev = [
+  "asyncpg-stubs>=0.31",
+  "httpx>=0.28",
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "pytest-asyncio>=1.5",
+  "ruff>=0.17",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shopfront"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers"
+markers = [
+  "woocommerce: needs a real WordPress with WooCommerce (see docs/testing.md)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "ASYNC", "PT", "PL", "DTZ", "T20", "C4"]
+ignore = [
+  "PLR0913", # keyword arguments say more than a parameter object made for one call
+  "PLR2004", # HTTP status numbers are clearer than names
+  "PLR0911",
+  "PLR0917",
+  "S101",    # asserts here only narrow types for mypy; no check depends on them
+  "PT018",
+  "RUF001", # Ukrainian text
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311", "PLC0415", "ASYNC110", "S310"]
+"standins/**" = ["S105", "S106", "S311"]
+"src/shopfront/cli.py" = ["T201"]
+"src/shopfront/texts.py" = ["E501"]
+"scripts/**" = ["T201", "S603", "S607", "S310"]
+
+[tool.mypy]
+strict = true
+packages = ["shopfront", "standins"]
+mypy_path = ["src", "."]
+plugins = ["pydantic.mypy"]

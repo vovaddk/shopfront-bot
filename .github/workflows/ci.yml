@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_LOCKED: "1"
+  SHOPFRONT_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}, PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { python: "3.13", postgres: "16" }
+          - { python: "3.14", postgres: "18" }
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy src tests scripts standins
+      - run: uv run pytest -m "not woocommerce"
+
+  plugin:
+    name: Plugin, coding standard and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: wordpress
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: "8.4"
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: composer lint
+      - run: composer analyse -- --no-progress
+
+  woocommerce:
+    name: WooCommerce ${{ matrix.wc }}, orders in ${{ matrix.storage }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { wp: "7.2", wc: "11.4.1", php: "8.5", database: "mysql:8.4", storage: tables }
+          - { wp: "7.2", wc: "11.4.1", php: "8.4", database: "mariadb:11.8", storage: posts }
+          - { wp: "6.8", wc: "10.0.4", php: "8.1", database: "mariadb:10.11", storage: tables }
+    env:
+      TEST_WP: ${{ matrix.wp }}
+      TEST_WC: ${{ matrix.wc }}
+      TEST_ORDER_STORAGE: ${{ matrix.storage }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 30
+      shop:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, exif, fileinfo, gd, intl, mbstring, mysqli, openssl, zip
+          coverage: none
+      - run: uv sync
+      - name: Wait for the database of the shop
+        run: |
+          for _ in $(seq 60); do
+            php -r 'exit(@mysqli_connect("127.0.0.1", "root", "root") ? 0 : 1);' 2>/dev/null && exit 0
+            sleep 2
+          done
+          echo "The database did not start"; exit 1
+      # Without WordPress or the database these tests fail, they are never skipped.
+      - run: uv run pytest -m woocommerce
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: wordpress-${{ matrix.wc }}-${{ matrix.storage }}
+          path: .cache/*.log
+          include-hidden-files: true
+
+  miniapp:
+    name: Mini App
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 30
+    defaults:
+      run:
+        working-directory: miniapp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: miniapp/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: uv sync
+        working-directory: .
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-report
+          path: miniapp/playwright-report
