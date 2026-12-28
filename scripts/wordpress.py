@@ -147,7 +147,12 @@ def running(name: str = "tests", processes: int = 2) -> Iterator[Site]:
             port = _free_port()
             servers.append(
                 subprocess.Popen(
-                    ["php", "-S", f"127.0.0.1:{port}", "-t", str(folder)],
+                    # The action that installs PHP in CI turns the JIT on, PHP itself leaves it off.
+                    # PHP 8.1 died there once in the middle of an order, most likely because of it.
+                    [
+                        "php", "-d", "opcache.jit=disable",
+                        "-S", f"127.0.0.1:{port}", "-t", str(folder),
+                    ],
                     env=env, stdout=output, stderr=output, cwd=folder,
                 )
             )  # fmt: skip
@@ -156,11 +161,14 @@ def running(name: str = "tests", processes: int = 2) -> Iterator[Site]:
             _wait_for(url)
         yield Site(folder, urls, about, log)
     finally:
+        crashed = [code for server in servers if (code := server.poll()) is not None]
         for server in servers:
             server.terminate()
         for server in servers:
             server.wait(10)
         output.close()
+        if crashed:  # otherwise the tests only say that nobody answers
+            print(f"PHP stopped by itself, exit codes {crashed}", file=sys.stderr)
 
 
 def _download(name: str, base: str) -> Path:
