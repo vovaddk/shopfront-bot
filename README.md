@@ -133,13 +133,13 @@ If something differs from this, I would really like to know: please open an issu
 
 ## What was checked
 
-On my computer (Windows 11, Python 3.14, PHP 8.5, MariaDB 11.8, PostgreSQL 19), on 28 December 2026:
+On my computer (Windows 11, Python 3.14, PHP 8.5, MariaDB 11.8, PostgreSQL 19) and in CI on GitHub, on 28 December 2026:
 
 | What | Result |
 | --- | --- |
 | Bot and API with the stand-in Telegram and shop, real PostgreSQL | 188 tests |
-| The same bot and plugin with a real WordPress 7.2 and WooCommerce 11.4.1 | 66 tests, for both ways WooCommerce stores orders |
-| The oldest supported pair, WordPress 6.8 with WooCommerce 10.0.4 | the same 66 tests |
+| The same bot and plugin with a real WordPress 7.2 and WooCommerce 11.4.1 | 67 tests, for both ways WooCommerce stores orders |
+| The oldest supported pair, WordPress 6.8 with WooCommerce 10.0.4 | the same 67 tests, in CI with PHP 8.1 |
 | Mini App in Chromium (Pixel 7) and WebKit (iPhone 15): the way to a paid order, lost answers, keyboard, axe in both themes, a narrow phone with large letters | 36 browser tests, 2 more are skipped in WebKit, because Safari does not reach links with Tab |
 | Parts of the Mini App without a browser | 31 tests |
 | ruff, mypy, ESLint, TypeScript, PHP_CodeSniffer with the WordPress standard, PHPStan | clean |
@@ -148,8 +148,7 @@ Separate AI reviewers that had not written the code also read it three times, lo
 they found is fixed, and most of it has tests.
 
 **Not checked:** a real Telegram and a real payment provider, because I had no token for them. Telegram here is a stand-in
-written from the documentation. Nor did I try real phones and screen readers, a busy shop with many plugins, or PHP 8.1 on
-my computer: that one is left to CI.
+written from the documentation. Nor did I try real phones and screen readers, or a busy shop with many plugins.
 
 ## Known limits
 
