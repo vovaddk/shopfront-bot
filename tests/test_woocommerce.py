@@ -45,11 +45,13 @@ async def test_two_buyers_and_one_last_piece(real: RealLab) -> None:
 
 
 async def test_order_waits_for_the_one_that_holds_the_last_piece(real: RealLab) -> None:
-    """The first order is stopped inside its transaction. The second one has to wait, and when it
-    may go on, a new MariaDB undoes its transaction, because the data has changed since."""
+    """The first order holds the goods, but its transaction is still open. The second one has to
+    wait, and when it may go on, a new MariaDB undoes its transaction, because the data has changed
+    since."""
     offer = await real.make("100.00", 1)
     request = await request_for(real, (offer, 1), payment="card")
-    paused = real.site.fault("woocommerce_checkout_update_order_meta", "pause")
+    # WooCommerce writes this note right after the hold.
+    paused = real.site.fault("woocommerce_order_note_added", "pause")
     async with real.second_door() as other:
         first = asyncio.create_task(outcome(real.client.place(uuid4(), request)))
         await appears(paused)
@@ -59,6 +61,24 @@ async def test_order_waits_for_the_one_that_holds_the_last_piece(real: RealLab) 
         paused.unlink()
         assert await first == "pending"
         assert await second == "shopfront_out_of_stock"
+    assert await real.do("orphans") == {"left": []}
+
+
+async def test_order_that_was_overtaken_before_its_hold(real: RealLab) -> None:
+    """The first order is written, but holds nothing yet. Whether the second one waits for it or
+    overtakes it depends on the table the database starts with. Only one may get the last piece."""
+    offer = await real.make("100.00", 1)
+    before = await real.count_orders()
+    request = await request_for(real, (offer, 1), payment="card")
+    paused = real.site.fault("woocommerce_checkout_update_order_meta", "pause")
+    async with real.second_door() as other:
+        first = asyncio.create_task(outcome(real.client.place(uuid4(), request)))
+        await appears(paused)
+        second = asyncio.create_task(outcome(other.place(uuid4(), request)))
+        await asyncio.wait({second}, timeout=1)
+        paused.unlink()
+        assert sorted([await first, await second]) == ["pending", "shopfront_out_of_stock"]
+    assert await real.count_orders() == before + 1
     assert await real.do("orphans") == {"left": []}
 
 
